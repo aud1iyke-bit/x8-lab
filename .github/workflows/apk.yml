@@ -150,6 +150,10 @@ jobs:
         with:
           fetch-depth: 0   # all of the history and its tags: the app's version (scripts/build-apk.sh)
 
+      # A fork has none of the project's tags, and pushing one here would start a release.
+      - name: The project's version tags
+        run: git fetch -q --tags https://github.com/tiann/iDroid.git
+
       - name: Toolchains
         run: |
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
