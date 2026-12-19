@@ -28,6 +28,7 @@
 #include <vector>
 
 #include "../../kernel/aks.h"
+#include "../../kernel/applejpeg.h"
 #include "../../kernel/battery.h"
 #include "../../kernel/commpage.h"
 #include "../../kernel/gpu.h"
@@ -83,6 +84,11 @@ int map_anon(uint64_t* addr, uint64_t size, uint64_t, uint32_t, int) {
 }
 int deallocate(uint64_t, uint64_t) { return 0; }
 }  // namespace vm
+
+namespace applejpeg {
+bool available() { return false; }
+int32_t method(uint32_t, const std::string&, std::vector<uint8_t>&) { return -1; }
+}  // namespace applejpeg
 
 namespace trap {
 bool copy_in(void* dst, uint64_t src, size_t n) {

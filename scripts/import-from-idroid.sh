@@ -27,11 +27,19 @@ adb shell "set -o pipefail; run-as $FROM tar cf - -C files \
     --exclude 'root/private/var/mobile/Media/iDroidInbox/.wake' \
     root firmware aks.key gpu/precompile | run-as $TO tar xf - -C files/import" \
   || fail "the copy did not finish; run this again"
+# The disk iOS checks at boot (disks/disk0s1) lies beside the root: without it launchd restarts
+# forever. It is 128 GB of holes around 4 MB, so it has to be copied as a sparse file.
+adb shell "set -o pipefail; run-as $FROM tar cf - --sparse -C files disks | run-as $TO tar xf - -C files/import" \
+  || fail "the disk was not copied; run this again"
+DISK=$(adb shell "run-as $TO du -sk files/import/disks" | awk '{print $1}')
+[ "$DISK" -lt 1048576 ] || { adb shell "run-as $TO rm -rf files/import"; fail "the disk's copy is not sparse"; }
 COUNT='find root/System root/Applications root/usr | wc -l'
 A=$(adb shell "run-as $FROM sh -c 'cd files && $COUNT'")
 B=$(adb shell "run-as $TO sh -c 'cd files/import && $COUNT'")
 [ "$A" = "$B" ] || fail "the copy is incomplete ($B of $A files)"
 adb shell "run-as $TO sh -c 'cd files && mkdir -p gpu && rm -rf firmware gpu/precompile && \
   mv import/firmware firmware && mv import/aks.key aks.key && mv import/gpu/precompile gpu/precompile && \
+  rm -rf disks && mv import/disks disks && \
+  chmod 1777 import/root/Library/Caches && chmod 4755 import/root/bin/ps && chmod 1775 import/root/cores && \
   touch setup-by-script && mv import/root root && rm -rf import'"
 echo "done: open X8 Lab"
