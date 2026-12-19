@@ -2966,7 +2966,7 @@ public final class SettingsActivity extends Activity {
         ImageView icon = new ImageView(this);
         icon.setImageDrawable(getApplicationInfo().loadIcon(getPackageManager()));
         head.addView(icon, new LinearLayout.LayoutParams(dp(88), dp(88)));
-        TextView name = label(head, "iDroid", 24, WHITE);
+        TextView name = label(head, "X8 Lab", 24, WHITE);
         name.setTypeface(Typeface.DEFAULT_BOLD);
         name.setPadding(0, dp(10), 0, 0);
         name.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -2974,14 +2974,16 @@ public final class SettingsActivity extends Activity {
         body.addView(head);
 
         LinearLayout g = group(null);
-        updateDetail = row(g, getString(R.string.settings_update), getString(R.string.settings_version, version()), v -> checkUpdate());
-        if (checking) updateDetail.setText(R.string.update_checking);
-        ui.switchRow(g, getString(R.string.settings_beta), getString(R.string.settings_beta_detail), UpdateCheck.beta(this),
-                (button, checked) -> {
-                    UpdateCheck.setBeta(this, checked);
-                    if (checked) button.post(this::checkUpdate);  // what turning it on is for
-                });
-        ui.footer(g, getString(R.string.settings_beta_note));
+        if (UpdateCheck.ENABLED) {
+            updateDetail = row(g, getString(R.string.settings_update), getString(R.string.settings_version, version()), v -> checkUpdate());
+            if (checking) updateDetail.setText(R.string.update_checking);
+            ui.switchRow(g, getString(R.string.settings_beta), getString(R.string.settings_beta_detail), UpdateCheck.beta(this),
+                    (button, checked) -> {
+                        UpdateCheck.setBeta(this, checked);
+                        if (checked) button.post(this::checkUpdate);  // what turning it on is for
+                    });
+            ui.footer(g, getString(R.string.settings_beta_note));
+        }
         paragraph(getString(R.string.about_body));
         g = group(null);
         row(g, getString(R.string.about_site), "idroid.run", v -> UpdateCheck.open(this, SITE));

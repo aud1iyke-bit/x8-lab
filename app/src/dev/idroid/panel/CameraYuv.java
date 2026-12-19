@@ -7,6 +7,8 @@ import java.nio.ByteBuffer;
 /** Packs Camera2 YUV_420_888 into the guest's NV12 frame. One scratch buffer per reader. */
 final class CameraYuv {
     private static final int ROWS = 16;
+    /** Whether the app's library, which has pack(), is loaded: said by CameraLink, as no Android is here. */
+    static volatile boolean nativePack;
     private final int width, height, rotation;
     private final byte[] scratch;
 
@@ -24,7 +26,7 @@ final class CameraYuv {
 
     void copy(byte[] dst, int start, ByteBuffer y, int yRow, int yPixel,
               ByteBuffer u, int uRow, int uPixel, ByteBuffer v, int vRow, int vPixel) {
-        if (rotation == 0 && DisplayLink.LOADED &&
+        if (rotation == 0 && nativePack &&
                 pack(dst, start, width, height,
                         y, y.position(), yRow, yPixel,
                         u, u.position(), uRow, uPixel,

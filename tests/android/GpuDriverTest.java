@@ -376,8 +376,8 @@ public class GpuDriverTest {
         for (boolean probe : new boolean[]{false, true, false, true}) {
             String socket = Gpu.newSocket(probe);
             if (!socket.startsWith("@") || socket.getBytes("UTF-8").length >= 108
-                    || !sockets.add(socket) || socket.equals("@dev.idroid.panel.gpu")
-                    || socket.equals("@dev.idroid.panel.gpu-probe"))
+                    || !sockets.add(socket) || socket.equals("@dev.x8lab.panel.gpu")
+                    || socket.equals("@dev.x8lab.panel.gpu-probe"))
                 throw new AssertionError("host socket " + socket);
         }
         Files.write(log.toPath(), Arrays.asList("the device is below the runtime's floor: it lacks VK_KHR_swapchain"));

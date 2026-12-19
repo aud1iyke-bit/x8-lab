@@ -49,6 +49,7 @@ final class UpdateCheck {
     private static final String PREFS = "update", SKIPPED = "skipped", LATER = "later-version", LATER_UNTIL = "later-until",
             BETA = "beta";
     private static final long LATER_FOR = 24 * 3600 * 1000L;
+    static final boolean ENABLED = false;
     private static boolean launched;  // one check a process (a start of the app)
     // A start's offer not answered yet, and the activity to show it on: an activity made anew
     // (a configuration change at the start) loses its dialog, and the new one shows it again.
@@ -82,6 +83,8 @@ final class UpdateCheck {
 
     /** At a start of the app (an activity's onCreate): a newer release the user has not put off is offered. */
     static void onLaunch(Activity a) {
+        // X8 Lab has its own package name and key: the project's releases would not install over it.
+        if (!ENABLED) return;
         showOn = new java.lang.ref.WeakReference<>(a);
         if (launched) {
             showPending();
